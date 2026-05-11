@@ -114,6 +114,7 @@ pricing intuition.
 - Payoff diagram
 - Interactive Plotly charts in the dashboard
 - Matplotlib chart export from the command-line report
+- HTML sales note report export
 - Streamlit dashboard for interactive analysis
 - Clean modular Python structure
 
@@ -188,6 +189,31 @@ Suggested GitHub layout:
 
 ---
 
+## Sales Note Report Export
+
+The Streamlit dashboard includes a **Generate Sales Note Report** button.
+
+The report is saved to:
+
+```text
+reports/example_report.html
+```
+
+It summarizes:
+
+- Product terms
+- Pricing result
+- Autocall probabilities
+- Delta, Vega, and Rho
+- Spot and volatility scenarios
+- Key charts
+- Model limitations
+
+This creates a simple desk-style HTML report that can be reviewed before a
+client discussion or used as a portfolio demonstration artifact.
+
+---
+
 ## Project Structure
 
 ```text
@@ -197,7 +223,8 @@ structured-products-sales-desk-toolkit/
 |   `-- streamlit_app.py        Interactive dashboard
 |
 |-- reports/
-|   `-- charts/                 Generated payoff and scenario charts
+|   |-- charts/                 Generated payoff and scenario charts
+|   `-- example_report.html     Generated sales note report
 |
 |-- scripts/
 |   `-- run_pricing.py          Command-line entry point
@@ -335,6 +362,7 @@ Before a client discussion, a sales-trader could use the dashboard to:
 6. Use Delta, Vega, and Rho as quick intuition for market sensitivity.
 7. Show the payoff chart to explain the trade-off between coupon potential and
    downside barrier risk.
+8. Export a sales note report to summarize the discussion in HTML format.
 
 This is the kind of lightweight internal tool that can support faster pricing
 discussion, cleaner client explanations, and better desk communication.

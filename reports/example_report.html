@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Autocallable Note Sales Note</title>
+    <style>
+        body {
+            margin: 40px;
+            color: #1f2933;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+        }
+        h1, h2 {
+            color: #102a43;
+        }
+        .subtitle {
+            color: #52606d;
+            margin-top: -10px;
+        }
+        .section {
+            margin-top: 28px;
+        }
+        .data-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .data-table th {
+            background: #f0f4f8;
+            text-align: left;
+        }
+        .data-table th, .data-table td {
+            border-bottom: 1px solid #d9e2ec;
+            padding: 8px 10px;
+        }
+        .chart {
+            max-width: 900px;
+            width: 100%;
+            border: 1px solid #d9e2ec;
+            margin-top: 10px;
+        }
+        .note {
+            background: #f8fafc;
+            border-left: 4px solid #486581;
+            padding: 12px 16px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Autocallable Note Sales Note</h1>
+    <p class="subtitle">Structured Products Sales Desk Toolkit</p>
+
+    <div class="section note">
+        This report is an educational desk-style summary. It is intended to
+        explain payoff behaviour, pricing intuition, scenarios, and key risks.
+    </div>
+
+    <div class="section">
+        <h2>Product Terms</h2>
+        <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Term</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Notional</td>
+      <td>1,000,000</td>
+    </tr>
+    <tr>
+      <td>Initial spot</td>
+      <td>100.00</td>
+    </tr>
+    <tr>
+      <td>Current spot</td>
+      <td>100.00</td>
+    </tr>
+    <tr>
+      <td>Maturity</td>
+      <td>3 years</td>
+    </tr>
+    <tr>
+      <td>Observation dates</td>
+      <td>Year 1, Year 2, Year 3</td>
+    </tr>
+    <tr>
+      <td>Coupon if called</td>
+      <td>8.00%</td>
+    </tr>
+    <tr>
+      <td>Autocall barrier</td>
+      <td>100.00</td>
+    </tr>
+    <tr>
+      <td>Protection barrier</td>
+      <td>60.00</td>
+    </tr>
+    <tr>
+      <td>Risk-free rate</td>
+      <td>3.00%</td>
+    </tr>
+    <tr>
+      <td>Volatility</td>
+      <td>20.00%</td>
+    </tr>
+    <tr>
+      <td>Simulations</td>
+      <td>10,000</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="section">
+        <h2>Pricing Result</h2>
+        <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Metric</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fair value</td>
+      <td>999,400</td>
+    </tr>
+    <tr>
+      <td>Price as % of notional</td>
+      <td>99.94%</td>
+    </tr>
+    <tr>
+      <td>Expected discounted payoff</td>
+      <td>999,400</td>
+    </tr>
+    <tr>
+      <td>Expected undiscounted payoff</td>
+      <td>1,054,291</td>
+    </tr>
+    <tr>
+      <td>Probability of capital loss</td>
+      <td>5.07%</td>
+    </tr>
+    <tr>
+      <td>Expected loss if barrier breached</td>
+      <td>475,840</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="section">
+        <h2>Autocall Probabilities</h2>
+        <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Year</th>
+      <th>Probability</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>51.58%</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>13.53%</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>6.46%</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="section">
+        <h2>Risk Metrics / Greeks</h2>
+        <p>Greeks are simplified finite-difference estimates from bump-and-reprice analysis.</p>
+        <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Metric</th>
+      <th>Value</th>
+      <th>Interpretation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Delta</td>
+      <td>3,320</td>
+      <td>Fair value change for a 1-point spot move</td>
+    </tr>
+    <tr>
+      <td>Vega</td>
+      <td>-5,576</td>
+      <td>Fair value change for a 1 percentage point vol move</td>
+    </tr>
+    <tr>
+      <td>Rho</td>
+      <td>-9,534</td>
+      <td>Fair value change for a 1 percentage point rate move</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="section">
+        <h2>Spot Scenarios</h2>
+        <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Scenario</th>
+      <th>Fair Value</th>
+      <th>Price as % of Notional</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Spot -20%</td>
+      <td>901,853</td>
+      <td>90.19%</td>
+    </tr>
+    <tr>
+      <td>Spot -10%</td>
+      <td>960,803</td>
+      <td>96.08%</td>
+    </tr>
+    <tr>
+      <td>Spot +0%</td>
+      <td>999,400</td>
+      <td>99.94%</td>
+    </tr>
+    <tr>
+      <td>Spot +10%</td>
+      <td>1,023,725</td>
+      <td>102.37%</td>
+    </tr>
+    <tr>
+      <td>Spot +20%</td>
+      <td>1,036,433</td>
+      <td>103.64%</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="section">
+        <h2>Volatility Scenarios</h2>
+        <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Scenario</th>
+      <th>Fair Value</th>
+      <th>Price as % of Notional</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Volatility 10%</td>
+      <td>1,034,295</td>
+      <td>103.43%</td>
+    </tr>
+    <tr>
+      <td>Volatility 20%</td>
+      <td>999,400</td>
+      <td>99.94%</td>
+    </tr>
+    <tr>
+      <td>Volatility 30%</td>
+      <td>940,926</td>
+      <td>94.09%</td>
+    </tr>
+    <tr>
+      <td>Volatility 40%</td>
+      <td>878,601</td>
+      <td>87.86%</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="section">
+        <h2>Key Charts</h2>
+        <h3>Payoff Diagram</h3>
+        <img class="chart" src="charts/payoff_diagram.png" alt="Payoff diagram">
+        <h3>Spot Scenario Sensitivity</h3>
+        <img class="chart" src="charts/spot_scenarios.png" alt="Spot scenario chart">
+        <h3>Volatility Scenario Sensitivity</h3>
+        <img class="chart" src="charts/volatility_scenarios.png" alt="Volatility scenario chart">
+    </div>
+
+    <div class="section">
+        <h2>Model Limitations</h2>
+        <ul>
+            <li>Uses simplified Geometric Brownian Motion.</li>
+            <li>No dividends, funding spread, credit spread, or volatility skew.</li>
+            <li>Greeks are bump-and-reprice approximations.</li>
+            <li>Single-underlying educational model, not a production trading system.</li>
+            <li>Indicative outputs only; not investment advice.</li>
+        </ul>
+    </div>
+</body>
+</html>

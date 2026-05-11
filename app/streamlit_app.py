@@ -17,6 +17,7 @@ from src import config
 from src.pricing import price_autocallable_note
 from src.product import AutocallableNote
 from src.risk import calculate_greeks, greeks_to_dataframe
+from src.reporting import generate_sales_note_report
 from src.scenarios import run_spot_scenarios, run_volatility_scenarios
 
 
@@ -340,6 +341,34 @@ def main() -> None:
         )
 
     st.plotly_chart(create_greeks_figure(greeks_table), use_container_width=True)
+
+    st.subheader("Sales Note Export")
+    st.caption(
+        "Generate a simple HTML report for internal desk discussion or a "
+        "structured products sales note draft."
+    )
+    if st.button("Generate Sales Note Report"):
+        report_path = generate_sales_note_report(
+            note=note,
+            current_spot=spot,
+            risk_free_rate=risk_free_rate,
+            volatility=volatility,
+            n_simulations=n_simulations,
+            pricing_results=results,
+            autocall_probability_table=probability_table,
+            greeks_table=greeks_table,
+            spot_scenarios=spot_scenarios,
+            volatility_scenarios=volatility_scenarios,
+        )
+        st.success(f"Report saved to {report_path}")
+
+        report_html = report_path.read_text(encoding="utf-8")
+        st.download_button(
+            label="Download HTML Report",
+            data=report_html,
+            file_name="autocallable_sales_note.html",
+            mime="text/html",
+        )
 
 
 if __name__ == "__main__":
