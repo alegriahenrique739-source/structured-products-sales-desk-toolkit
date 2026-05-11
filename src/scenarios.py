@@ -12,6 +12,7 @@ def run_spot_scenarios(
     volatility: float,
     n_simulations: int,
     random_seed: int | None = None,
+    current_spot: float | None = None,
 ) -> pd.DataFrame:
     """Reprice the note after simple spot shocks.
 
@@ -22,10 +23,11 @@ def run_spot_scenarios(
       fixed relative to the original initial spot.
     """
     spot_shocks = [-0.20, -0.10, 0.00, 0.10, 0.20]
+    base_spot = note.initial_spot if current_spot is None else current_spot
     rows = []
 
     for shock in spot_shocks:
-        shocked_spot = note.initial_spot * (1 + shock)
+        shocked_spot = base_spot * (1 + shock)
 
         results = price_autocallable_note(
             note=note,

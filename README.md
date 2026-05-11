@@ -107,10 +107,13 @@ pricing intuition.
 - Fair value and price as percentage of notional
 - Autocall probability by year
 - Probability of capital loss
+- Expected loss conditional on protection barrier breach
+- Simplified Greeks: Delta, Vega, and Rho
 - Spot shock scenario analysis
 - Volatility scenario analysis
 - Payoff diagram
-- Scenario charts
+- Interactive Plotly charts in the dashboard
+- Matplotlib chart export from the command-line report
 - Streamlit dashboard for interactive analysis
 - Clean modular Python structure
 
@@ -133,6 +136,7 @@ Autocall probabilities by year:
 
 Probability of capital loss: 5.07%
 Average undiscounted payoff: 1,054,291
+Expected loss if barrier breached: 475,840
 ```
 
 Example spot scenario table:
@@ -153,6 +157,14 @@ Example volatility scenario table:
 | Volatility 20% | 999,400 | 99.94% |
 | Volatility 30% | 940,926 | 94.09% |
 | Volatility 40% | 878,601 | 87.86% |
+
+Example Greeks table:
+
+| Metric | Value | Interpretation |
+| --- | ---: | --- |
+| Delta | 3,320 | Fair value change for a 1-point spot move |
+| Vega | -5,576 | Fair value change for a 1 percentage point vol move |
+| Rho | -9,534 | Fair value change for a 1 percentage point rate move |
 
 ---
 
@@ -195,6 +207,7 @@ structured-products-sales-desk-toolkit/
 |   |-- config.py               Default assumptions and product terms
 |   |-- pricing.py              Monte Carlo pricing engine
 |   |-- product.py              Autocallable Note payoff logic
+|   |-- risk.py                 Finite-difference Greeks
 |   |-- scenarios.py            Spot and volatility scenario analysis
 |   |-- simulation.py           Geometric Brownian Motion simulation
 |   `-- visualization.py        Matplotlib chart generation
@@ -309,11 +322,30 @@ the result clearly.
 
 ---
 
+## Desk Use Case
+
+Before a client discussion, a sales-trader could use the dashboard to:
+
+1. Input the latest spot, volatility, and rate assumptions.
+2. Check the indicative fair value and price as a percentage of notional.
+3. Review autocall probabilities to explain when the client might be redeemed.
+4. Look at capital loss probability and expected loss if the protection barrier
+   is breached.
+5. Use spot and volatility scenarios to answer "what if the market moves?"
+6. Use Delta, Vega, and Rho as quick intuition for market sensitivity.
+7. Show the payoff chart to explain the trade-off between coupon potential and
+   downside barrier risk.
+
+This is the kind of lightweight internal tool that can support faster pricing
+discussion, cleaner client explanations, and better desk communication.
+
+---
+
 ## Possible Future Improvements
 
 - Add historical market data loading
 - Add more scenario types such as rate shocks and barrier shifts
-- Add Greeks such as delta and vega using bump-and-reprice methods
+- Add more advanced Greeks and path-level risk diagnostics
 - Add downloadable HTML or PDF reports
 - Add unit tests for payoff logic and pricing outputs
 - Add multiple underlying assets

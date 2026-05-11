@@ -3,7 +3,9 @@
 from pathlib import Path
 import sys
 
+import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 # When Streamlit runs this file from the app/ folder, add the project root so
@@ -14,8 +16,8 @@ sys.path.append(str(PROJECT_ROOT))
 from src import config
 from src.pricing import price_autocallable_note
 from src.product import AutocallableNote
+from src.risk import calculate_greeks, greeks_to_dataframe
 from src.scenarios import run_spot_scenarios, run_volatility_scenarios
-from src.visualization import generate_all_charts
 
 
 def format_currency(amount: float) -> str:
@@ -41,14 +43,101 @@ def display_scenario_table(table: pd.DataFrame) -> None:
     )
 
 
+def create_payoff_figure(note: AutocallableNote) -> go.Figure:
+    """Create an interactive payoff chart for the final observation date."""
+    final_spots = np.linspace(0, note.initial_spot * 1.6, 200)
+    payoffs = []
+
+    for final_spot in final_spots:
+        if final_spot >= note.autocall_barrier:
+            payoff = note.notional * (1 + note.coupon_rate * note.maturity_years)
+        elif final_spot >= note.protection_barrier:
+            payoff = note.notional
+        else:
+            payoff = note.notional * (final_spot / note.initial_spot)
+        payoffs.append(payoff)
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=final_spots,
+            y=payoffs,
+            mode="lines",
+            name="Investor payoff",
+            line={"width": 3},
+        )
+    )
+    fig.add_vline(
+        x=note.protection_barrier,
+        line_dash="dash",
+        line_color="red",
+        annotation_text="Protection barrier",
+    )
+    fig.add_vline(
+        x=note.autocall_barrier,
+        line_dash="dash",
+        line_color="green",
+        annotation_text="Autocall barrier",
+    )
+    fig.update_layout(
+        title="Payoff at Final Observation",
+        xaxis_title="Final underlying level",
+        yaxis_title="Investor payoff",
+        template="plotly_white",
+    )
+    return fig
+
+
+def create_scenario_figure(table: pd.DataFrame, title: str) -> go.Figure:
+    """Create an interactive fair value chart from a scenario table."""
+    fig = go.Figure(
+        go.Bar(
+            x=table["Scenario"],
+            y=table["Fair Value"],
+            text=table["Price as % of Notional"].map(lambda value: f"{value:.2%}"),
+            textposition="outside",
+        )
+    )
+    fig.update_layout(
+        title=title,
+        xaxis_title="Scenario",
+        yaxis_title="Fair value",
+        template="plotly_white",
+    )
+    return fig
+
+
+def create_greeks_figure(greeks_table: pd.DataFrame) -> go.Figure:
+    """Create an interactive bar chart for Delta, Vega, and Rho."""
+    fig = go.Figure(
+        go.Bar(
+            x=greeks_table["Metric"],
+            y=greeks_table["Value"],
+            text=greeks_table["Value"].map(lambda value: f"{value:,.0f}"),
+            textposition="outside",
+        )
+    )
+    fig.update_layout(
+        title="Finite-Difference Greeks",
+        xaxis_title="Risk metric",
+        yaxis_title="Fair value sensitivity",
+        template="plotly_white",
+    )
+    return fig
+
+
 def main() -> None:
     st.set_page_config(
         page_title="Autocallable Note Toolkit",
-        page_icon="📈",
+        page_icon="SP",
         layout="wide",
     )
 
     st.title("Autocallable Note Sales Desk Toolkit")
+    st.caption(
+        "A compact pricing and risk dashboard for explaining an autocallable "
+        "note before sales-trading or client discussions."
+    )
 
     st.sidebar.header("Market Inputs")
     spot = st.sidebar.number_input(
@@ -133,13 +222,13 @@ def main() -> None:
         random_seed=config.RANDOM_SEED,
         current_spot=spot,
     )
-
     spot_scenarios = run_spot_scenarios(
         note=note,
         risk_free_rate=risk_free_rate,
         volatility=volatility,
         n_simulations=n_simulations,
         random_seed=config.RANDOM_SEED,
+        current_spot=spot,
     )
     volatility_scenarios = run_volatility_scenarios(
         note=note,
@@ -147,12 +236,15 @@ def main() -> None:
         n_simulations=n_simulations,
         random_seed=config.RANDOM_SEED,
     )
-
-    chart_paths = generate_all_charts(
+    greeks = calculate_greeks(
         note=note,
-        spot_scenarios=spot_scenarios,
-        volatility_scenarios=volatility_scenarios,
+        current_spot=spot,
+        risk_free_rate=risk_free_rate,
+        volatility=volatility,
+        n_simulations=n_simulations,
+        random_seed=config.RANDOM_SEED,
     )
+    greeks_table = greeks_to_dataframe(greeks)
 
     st.subheader("Product Summary")
     summary_col_1, summary_col_2, summary_col_3 = st.columns(3)
@@ -166,7 +258,7 @@ def main() -> None:
     barrier_col_3.metric("Protection level", f"{note.protection_barrier:.2f}")
 
     st.subheader("Pricing Result")
-    result_col_1, result_col_2, result_col_3 = st.columns(3)
+    result_col_1, result_col_2, result_col_3, result_col_4 = st.columns(4)
     result_col_1.metric("Fair value", format_currency(results["fair_value"]))
     result_col_2.metric(
         "Price as % of notional",
@@ -175,6 +267,15 @@ def main() -> None:
     result_col_3.metric(
         "Probability of capital loss",
         format_percent(results["probability_of_capital_loss"]),
+    )
+    result_col_4.metric(
+        "Expected loss if breached",
+        format_currency(results["expected_loss_if_barrier_breached"]),
+    )
+    st.caption(
+        "Fair value is the expected discounted payoff. Expected loss if "
+        "breached is the average capital loss only in paths where the final "
+        "protection barrier is broken."
     )
 
     st.subheader("Autocall Probabilities by Year")
@@ -189,6 +290,21 @@ def main() -> None:
         use_container_width=True,
     )
 
+    st.subheader("Risk Metrics / Greeks")
+    st.caption(
+        "These simplified Greeks use bump-and-reprice logic. They help a desk "
+        "user estimate how the mark-to-market changes when one market input "
+        "moves and all other inputs are held constant."
+    )
+    greek_col_1, greek_col_2, greek_col_3 = st.columns(3)
+    greek_col_1.metric("Delta", format_currency(greeks["delta"]))
+    greek_col_2.metric("Vega", format_currency(greeks["vega"]))
+    greek_col_3.metric("Rho", format_currency(greeks["rho"]))
+    st.dataframe(
+        greeks_table.style.format({"Value": "{:,.0f}"}),
+        use_container_width=True,
+    )
+
     st.subheader("Scenario Analysis")
     spot_tab, vol_tab = st.tabs(["Spot shocks", "Volatility shocks"])
 
@@ -197,14 +313,33 @@ def main() -> None:
         display_scenario_table(spot_scenarios)
 
     with vol_tab:
-        st.caption("Shows how the note value changes under different volatility assumptions.")
+        st.caption(
+            "Shows how the note value changes under different volatility assumptions."
+        )
         display_scenario_table(volatility_scenarios)
 
-    st.subheader("Charts")
+    st.subheader("Interactive Charts")
+    st.plotly_chart(create_payoff_figure(note), use_container_width=True)
+
     chart_col_1, chart_col_2 = st.columns(2)
-    chart_col_1.image(str(chart_paths[0]), caption="Payoff diagram", use_container_width=True)
-    chart_col_2.image(str(chart_paths[1]), caption="Spot scenario fair values", use_container_width=True)
-    st.image(str(chart_paths[2]), caption="Volatility scenario fair values", use_container_width=True)
+    with chart_col_1:
+        st.plotly_chart(
+            create_scenario_figure(
+                spot_scenarios,
+                "Fair Value Under Spot Shock Scenarios",
+            ),
+            use_container_width=True,
+        )
+    with chart_col_2:
+        st.plotly_chart(
+            create_scenario_figure(
+                volatility_scenarios,
+                "Fair Value Under Volatility Scenarios",
+            ),
+            use_container_width=True,
+        )
+
+    st.plotly_chart(create_greeks_figure(greeks_table), use_container_width=True)
 
 
 if __name__ == "__main__":

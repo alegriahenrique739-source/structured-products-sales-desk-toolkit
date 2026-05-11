@@ -33,6 +33,7 @@ def price_autocallable_note(
 
     discounted_payoffs = []
     undiscounted_payoffs = []
+    capital_loss_amounts = []
     call_counts = {year: 0 for year in note.observation_years}
     capital_loss_count = 0
 
@@ -49,6 +50,7 @@ def price_autocallable_note(
 
         if result["capital_loss"]:
             capital_loss_count += 1
+            capital_loss_amounts.append(note.notional - payoff)
 
         # A payoff paid earlier is discounted for fewer years.
         discount_factor = math.exp(-risk_free_rate * payment_year)
@@ -57,6 +59,9 @@ def price_autocallable_note(
 
     fair_value = float(np.mean(discounted_payoffs))
     average_undiscounted_payoff = float(np.mean(undiscounted_payoffs))
+    expected_loss_if_barrier_breached = (
+        float(np.mean(capital_loss_amounts)) if capital_loss_amounts else 0.0
+    )
 
     autocall_probabilities = {
         year: call_counts[year] / n_simulations for year in note.observation_years
@@ -64,8 +69,11 @@ def price_autocallable_note(
 
     return {
         "fair_value": fair_value,
+        "expected_discounted_payoff": fair_value,
         "price_percent_of_notional": fair_value / note.notional,
         "autocall_probabilities": autocall_probabilities,
         "probability_of_capital_loss": capital_loss_count / n_simulations,
         "average_undiscounted_payoff": average_undiscounted_payoff,
+        "expected_undiscounted_payoff": average_undiscounted_payoff,
+        "expected_loss_if_barrier_breached": expected_loss_if_barrier_breached,
     }

@@ -12,6 +12,7 @@ sys.path.append(str(PROJECT_ROOT))
 from src import config
 from src.pricing import price_autocallable_note
 from src.product import AutocallableNote
+from src.risk import calculate_greeks, greeks_to_dataframe
 from src.scenarios import run_spot_scenarios, run_volatility_scenarios
 from src.visualization import generate_all_charts
 
@@ -81,6 +82,20 @@ def main() -> None:
         "Average undiscounted payoff: "
         f"{format_currency(results['average_undiscounted_payoff'])}"
     )
+    print(
+        "Expected loss if barrier breached: "
+        f"{format_currency(results['expected_loss_if_barrier_breached'])}"
+    )
+
+    greeks = calculate_greeks(
+        note=note,
+        current_spot=config.INITIAL_SPOT,
+        risk_free_rate=config.RISK_FREE_RATE,
+        volatility=config.VOLATILITY,
+        n_simulations=config.N_SIMULATIONS,
+        random_seed=config.RANDOM_SEED,
+    )
+    greeks_table = greeks_to_dataframe(greeks)
 
     spot_scenarios = run_spot_scenarios(
         note=note,
@@ -98,6 +113,16 @@ def main() -> None:
 
     print_scenario_table("Spot Scenario Analysis", spot_scenarios)
     print_scenario_table("Volatility Scenario Analysis", volatility_scenarios)
+
+    print()
+    print("Risk Metrics / Greeks")
+    print("---------------------")
+    print(
+        greeks_table.to_string(
+            index=False,
+            formatters={"Value": format_currency},
+        )
+    )
 
     chart_paths = generate_all_charts(
         note=note,
